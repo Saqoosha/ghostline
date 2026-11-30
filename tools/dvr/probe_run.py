@@ -20,7 +20,7 @@ for f in sorted(glob.glob(f"{pairs}/*.npz")):
             i0["keypoints"] = torch.tensor(b + 0.5, dtype=torch.float32, device=dev)[None]
             p = m.match(i0, i1)
             o[f"a{v}"] = p["p2d0_i1"][0].float().cpu().numpy(); o[f"conf{v}"] = p["confidence0"][0].float().cpu().numpy()
-            o[f"cyc{v}"] = p["cycle_error0"][0].float().cpu().numpy() if "cycle_error0" in p else np.zeros(len(b), np.float32)
+            o[f"cyc{v}"] = p["cycle_error0"][0].float().cpu().numpy() if "cycle_error0" in p else np.zeros(len(b), np.float32)  # cycle_error0 is only returned with max_distance_px set; with None (as here) cyc is all 0 and the CYC test passes everything
             o[f"cov{v}"] = float(p["covisibility_score"].reshape(-1)[0])
             if dev == "cuda": torch.cuda.synchronize()
             T.append(time.time() - t)

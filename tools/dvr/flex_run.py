@@ -22,7 +22,7 @@ for f in sorted(glob.glob(f"{pairs}/*.npz")):
         i0["keypoints"] = torch.tensor(b + 0.5, dtype=torch.float32, device=dev)[None]              # corner convention: pixel centre at +0.5
         p = m.match(i0, i1)
         a = p["p2d0_i1"][0].float().cpu().numpy(); conf = p["confidence0"][0].float().cpu().numpy()
-        cyc = p["cycle_error0"][0].float().cpu().numpy() if "cycle_error0" in p else np.zeros(len(a), np.float32)
+        cyc = p["cycle_error0"][0].float().cpu().numpy() if "cycle_error0" in p else np.zeros(len(a), np.float32)  # cycle_error0 is only returned with max_distance_px set; with None (as here) cyc is all 0 and the CYC test passes everything
         cov = float(p["covisibility_score"].reshape(-1)[0])
     if dev == "mps": torch.mps.synchronize()
     T.append(time.time() - t)
