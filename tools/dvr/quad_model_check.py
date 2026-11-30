@@ -2,7 +2,7 @@
 Quadrotor: specific force f = a - g lies along the thrust axis, plus rotor drag roughly linear in body velocity.
 The blackbox accelerometer measures f in the body frame directly, so it is the reference here.
 usage: quad_model_check.py <flight dir> [poses.json]"""
-import json, sys, numpy as np
+import json, sys, os, numpy as np
 from scipy.signal import savgol_filter
 from scipy.spatial.transform import Rotation as Rot
 
@@ -37,6 +37,8 @@ for sign in (1, -1):
         r = np.corrcoef(w[ok], box(cs, t[ok]))[0, 1]
         if best is None or r > best[0]: best = (r, sign, c, t.copy())
 r, sign, c, tbb = best
+if os.environ.get("OFF"):          # frame i at blackbox t = i/fps + OFF; the |omega| search above is coarse (it gave -0.056 where a rotation fit gives -0.032)
+    c = float(os.environ["OFF"]); sign = 1; tbb = fr * dt + c
 print(f"sync: |omega| correlation {r:.3f}, frame i at blackbox t = i/fps {'+ t0 - offset ' if sign < 0 else ''}{c:+.3f} s  (stored offset {S['offset']:.3f}, t0 {t0})")
 inb = (tbb > 0.2) & (tbb < tb[-1] - 0.2)
 acs = [np.cumsum(np.r_[0, acc[:, k]]) for k in range(3)]
