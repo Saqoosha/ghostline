@@ -7,4 +7,5 @@ viewer/dist/
 viewer/public/*
 !viewer/public/flights.json
 worker/.wrangler/
+worker/.cloudflare/
 worker/.dev.vars
