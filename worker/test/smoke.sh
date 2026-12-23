@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# The relay end to end on wrangler dev (local R2 and Durable Object): a viewer's WebSocket gets what the sender posts,
+# The relay end to end on cf dev (local R2 and Durable Object): a viewer's WebSocket gets what the sender posts,
 # the heat list follows the heat's start and end, a heat upload lands in R2, the key is required, staging- is unlisted.
 #   worker/test/smoke.sh        (needs worker/.dev.vars: cp .dev.vars.example .dev.vars; bun)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PORT=${PORT:-8787}; B=http://127.0.0.1:$PORT; E=staging-smoke; KEY=$(sed -n 's/^RELAY_KEY=//p' .dev.vars)
 TMP=$(mktemp -d); trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
-npx wrangler dev --local --port "$PORT" --persist-to "$TMP/state" > "$TMP/dev.log" 2>&1 &
+npx cf dev --port "$PORT" -- --persist-to "$TMP/state" > "$TMP/dev.log" 2>&1 &
 until curl -s -o /dev/null "$B/"; do sleep 0.5; done
 fail() { echo "smoke FAILED: $*" >&2; cat "$TMP/dev.log" >&2; exit 1; }
 post() { curl -s -o /dev/null -w '%{http_code}' -X POST -H "authorization: Bearer $KEY" -H 'content-type: application/json' --data "$1" "$B/$E/api/push"; }
